@@ -1,0 +1,44 @@
+name: Build GT4 iOS
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout v0.5.0
+        uses: actions/checkout@v4
+        with:
+          ref: v0.5.0
+          submodules: recursive
+
+      - name: Configure iOS
+        run: |
+          cmake -S . -B build-ios -G Xcode \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0 \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO
+
+      - name: Build
+        run: |
+          cmake --build build-ios \
+            --config Release \
+            --target gt4r \
+            -- \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build-ios/Release-iphoneos/gt4r.app Payload/
+          zip -qry GT4-Revisited.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: GT4-Revisited-iOS
+          path: GT4-Revisited.ipa

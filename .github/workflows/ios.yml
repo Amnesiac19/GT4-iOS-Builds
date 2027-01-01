@@ -11,6 +11,7 @@ jobs:
       - name: Checkout v0.5.0
         uses: actions/checkout@v4
         with:
+          repository: matt-pulsipher/GT4-revisited
           ref: v0.5.0
           submodules: recursive
 
